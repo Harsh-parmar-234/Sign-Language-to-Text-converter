@@ -1,0 +1,137 @@
+/* General Setup */
+body {
+    font-family: 'Poppins', sans-serif;
+    color: #e0e0e0;
+}
+
+/* Color Palette - Dark Tones */
+.bg-dark-soft {
+    background-color: #121212;
+}
+
+/* Headings */
+.app-title {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.text-muted {
+    color: #a0a0a0 !important;
+}
+
+/* Video Stream Container */
+.camera-card {
+    border-radius: 15px;
+    overflow: hidden;
+    background-color: #000; /* Behind the video */
+    border: 1px solid #333 !important;
+    background: #1e1e1e !important;
+}
+
+.video-stream {
+    width: 100%;
+    max-height: 48vh; /* Scale with viewport height */
+    object-fit: contain; 
+}
+
+.reference-img {
+    max-height: 70vh; /* Strongly constraints reference image so it fits within the viewport */
+    width: 100%;
+    object-fit: contain;
+}
+
+/* Card Styling */
+.card {
+    border-radius: 12px;
+    background: #1e1e1e !important;
+    border: 1px solid #333 !important;
+}
+
+.text-box-card {
+    min-height: 120px;
+}
+
+.card-header {
+    background: #1e1e1e !important;
+    border-bottom: 1px solid #333 !important;
+}
+
+#recognized-text {
+    min-height: 40px;
+    border-bottom: 2px dashed #444;
+    width: 100%;
+    color: #eee !important;
+}
+
+/* Soft Buttons Dark Variants */
+.custom-btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+    border: none;
+}
+
+.custom-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.custom-btn:active {
+    transform: translateY(0);
+}
+
+/* Soft Color Button variants adjusted for Dark Mode */
+.btn-soft-primary {
+    background-color: #1e3a8a;
+    color: #bfdbfe;
+}
+.btn-soft-primary:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.btn-soft-secondary {
+    background-color: #334155;
+    color: #e2e8f0;
+}
+.btn-soft-secondary:hover {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+.btn-soft-success {
+    background-color: #14532d;
+    color: #bbf7d0;
+}
+.btn-soft-success:hover {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+
+.btn-soft-danger {
+    background-color: #7f1d1d;
+    color: #fecaca;
+}
+.btn-soft-danger:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn-soft-warning {
+    background-color: #78350f;
+    color: #fde68a;
+}
+.btn-soft-warning:hover {
+    background-color: #d97706;
+    color: #ffffff;
+}
+
+/* Icons */
+.spin-icon {
+    display: inline-block;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin { 
+    100% { -webkit-transform: rotate(360deg); transform:rotate(360deg); } 
+}

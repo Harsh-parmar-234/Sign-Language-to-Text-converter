@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language Recognition</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body class="bg-dark-soft">
+
+<div class="container-fluid px-4 py-3">
+    <div class="row mb-2">
+        <div class="col-12 text-center">
+            <h1 class="app-title"><i class="bi bi-hands"></i> Sign Language AI</h1>
+            <p class="text-muted">Real-time gesture recognition using Machine Learning</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Video and Status -->
+        <div class="col-lg-5">
+            <div class="card shadow border-0 mb-3 camera-card">
+                <div class="card-body p-0 position-relative">
+                    <img id="video_feed" src="{{ url_for('video_feed') }}" alt="Camera Feed" class="img-fluid rounded video-stream">
+                    <!-- Overlays via absolute positioning -->
+                    <div id="gesture-badge" class="badge rounded-pill bg-success position-absolute top-0 end-0 m-3 shadow-sm d-none">
+                        Gesture: <span id="current-gesture">-</span>
+                    </div>
+                    
+                    <div id="training-overlay" class="position-absolute top-0 start-0 m-3 bg-warning text-dark px-3 py-2 rounded shadow-sm d-none fw-bold">
+                        <i class="bi bi-gear-fill spin-icon"></i> TRAINING: <span id="train-letter">-</span> 
+                        (<span id="train-samples">0</span>/<span id="train-needed">40</span>)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recognition Text Box -->
+            <div class="card shadow border-0 mb-3 text-box-card">
+                <div class="card-header border-0 pb-0 pt-2">
+                    <h5 class="card-title text-muted mb-0"><i class="bi bi-chat-text"></i> Recognized Text</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <p id="recognized-text" class="form-control-plaintext fs-4 fw-medium text-dark mb-0 py-2">
+                        </p>
+                        <div class="ms-auto">
+                            <span id="speaking-indicator" class="text-primary d-none me-2">
+                                <i class="bi bi-volume-up-fill"></i> Speaking...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Column: Reference Image -->
+        <div class="col-lg-4">
+            <div class="card shadow border-0 mb-3 h-100 control-card">
+                <div class="card-header bg-transparent border-0 pb-0 pt-3 text-center">
+                    <h5 class="card-title text-muted mb-0"><i class="bi bi-image"></i> Sign Language Reference</h5>
+                </div>
+                <div class="card-body d-flex justify-content-center align-items-center p-2">
+                    <img src="{{ url_for('reference_image') }}" alt="Sign Language Reference" class="img-fluid rounded reference-img">
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Controls -->
+        <div class="col-lg-3">
+            
+            <!-- Data Info Panel -->
+            <div class="card shadow border-0 mb-3 control-card">
+                <div class="card-body py-2">
+                    <h6 class="text-muted mb-2"><i class="bi bi-database"></i> Model Data</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-6">Model Loaded:</span>
+                        <span id="model-loaded-badge" class="badge bg-secondary">Unknown</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                        <span class="fs-6"># of Samples:</span>
+                        <span id="total-samples-badge" class="badge bg-primary">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow border-0 mb-3 control-card">
+                <div class="card-body">
+                    <h5 class="card-title text-muted mb-3"><i class="bi bi-mic"></i> Actions</h5>
+                    
+                    <!-- Picture in Picture controls -->
+                    <div class="d-flex justify-content-between mb-2 gap-2">
+                        <button class="btn btn-soft-primary flex-fill custom-btn" onclick="startPiP()">
+                            <i class="bi bi-play-btn"></i> Start PiP
+                        </button>
+                        <button class="btn btn-soft-danger flex-fill custom-btn" onclick="stopPiP()">
+                            <i class="bi bi-x-octagon"></i> Hide PiP
+                        </button>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="pip-captions-toggle" checked onchange="togglePiPCaptions()">
+                        <label class="form-check-label text-muted" for="pip-captions-toggle">Show Captions in PiP</label>
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" id="global-typing-toggle" onchange="toggleGlobalTyping()">
+                        <label class="form-check-label text-warning fw-bold" for="global-typing-toggle">
+                            <i class="bi bi-keyboard"></i> Enable Global OS Typing
+                        </label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-soft-primary btn-lg custom-btn" onclick="sendAction('speak')">
+                            <i class="bi bi-speaker"></i> Speak Text
+                        </button>
+                        <div class="row mt-2">
+                            <div class="col-6 pe-1">
+                                <button class="btn btn-soft-secondary w-100 custom-btn" onclick="sendAction('space')">
+                                    Space Key
+                                </button>
+                            </div>
+                            <div class="col-6 ps-1">
+                                <button class="btn btn-soft-secondary w-100 custom-btn" onclick="sendAction('backspace')">
+                                    Backspace
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-6 pe-1">
+                                <button class="btn btn-soft-danger w-100 custom-btn" onclick="sendAction('clear')">
+                                    <i class="bi bi-eraser"></i> Clear Text
+                                </button>
+                            </div>
+                            <div class="col-6 ps-1">
+                                <button class="btn btn-soft-warning w-100 custom-btn" onclick="sendAction('reset')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Reset App
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Section -->
+            <div class="card shadow border-0 control-card mb-3" id="training-panel">
+                <div class="card-body">
+                    <h5 class="card-title text-muted mb-3"><i class="bi bi-mortarboard"></i> Training Mode</h5>
+                    
+                    <div id="train-initial-buttons" class="d-grid gap-2">
+                        <button class="btn btn-soft-success custom-btn" onclick="sendAction('train_space')">
+                            Train SPACE Gesture
+                        </button>
+                        <button class="btn btn-soft-success custom-btn" onclick="sendAction('train_backspace')">
+                            Train BCKSP Gesture
+                        </button>
+                        <button class="btn btn-soft-success custom-btn" onclick="sendAction('train_all')">
+                            Train All (A-Z)
+                        </button>
+                    </div>
+
+                    <div id="train-active-buttons" class="d-none d-grid gap-2">
+                        <button class="btn btn-soft-primary custom-btn" id="btn-train-next" onclick="sendAction('train_next')">
+                            <i class="bi bi-arrow-right-circle"></i> Next Letter
+                        </button>
+                        <button class="btn btn-soft-success custom-btn" id="btn-train-save" onclick="sendAction('train_save')">
+                            <i class="bi bi-save"></i> Save & Train Model
+                        </button>
+                        <button class="btn btn-soft-danger custom-btn mt-2" onclick="sendAction('train_cancel')">
+                            <i class="bi bi-x-circle"></i> Cancel Training
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Elements for PiP System -->
+<canvas id="pip-canvas" width="640" height="480" style="display:none;"></canvas>
+<video id="pip-video" muted style="display:none;" autoplay playsinline></video>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
